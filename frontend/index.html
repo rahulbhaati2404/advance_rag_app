@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advance RAG Studio</title>
+    <meta
+      name="description"
+      content="A polished RAG studio for document ingestion and streamed chat responses."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb bg-orb-a"></div>
+    <div class="bg-orb bg-orb-b"></div>
+    <div class="bg-grid"></div>
+
+    <main class="shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Advance RAG App</span>
+          <h1>Ingest documents, then chat with streamed answers.</h1>
+          <p>
+            Upload files one at a time, keep the ingestion flow locked while
+            processing runs, and use the chat panel for real-time token
+            streaming with a clean, professional interface.
+          </p>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-label">Ingest</span>
+            <strong id="ingestState">Idle</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Chat</span>
+            <strong id="chatState">Ready</strong>
+          </div>
+          <div class="stat-card stat-card-wide">
+            <span class="stat-label">API Base</span>
+            <label class="field-inline">
+              <input id="apiBaseUrl" type="text" value="http://127.0.0.1:8000/api/v1" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <article class="panel ingest-panel">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">Step 1</span>
+              <h2>Document ingestion</h2>
+            </div>
+            <span class="panel-chip" id="ingestChip">Waiting</span>
+          </div>
+
+          <div class="dropzone" id="dropzone">
+            <input id="fileInput" type="file" accept=".pdf,.md,.markdown,.html,.htm,.txt,.doc,.docx" />
+            <div class="dropzone-copy">
+              <div class="drop-icon">↑</div>
+              <h3>Upload a file</h3>
+              <p>Drop a document here or browse. Only one ingestion request runs at a time.</p>
+            </div>
+          </div>
+
+          <div class="file-row">
+            <div>
+              <span class="meta-label">Selected file</span>
+              <div class="file-name" id="fileName">No file selected</div>
+            </div>
+            <button class="secondary-btn" id="clearFileBtn" type="button">Clear</button>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-track">
+              <div class="progress-fill" id="ingestProgress"></div>
+            </div>
+            <div class="progress-copy">
+              <span id="ingestHint">Choose a file to begin.</span>
+              <span id="ingestPercent">0%</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary-btn" id="uploadBtn" type="button">
+              <span class="btn-text">Start ingest</span>
+              <span class="spinner" id="ingestSpinner" hidden></span>
+            </button>
+          </div>
+
+          <div class="status-box" id="ingestResult">
+            Upload a document to index it into the retrieval pipeline.
+          </div>
+        </article>
+
+        <article class="panel chat-panel">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">Step 2</span>
+              <h2>Streamed chat</h2>
+            </div>
+            <span class="panel-chip panel-chip-alt" id="chatChip">Idle</span>
+          </div>
+
+          <div class="chat-window" id="chatWindow" aria-live="polite" aria-label="Chat conversation"></div>
+
+          <form class="composer" id="chatForm">
+            <textarea
+              id="chatInput"
+              rows="3"
+              placeholder="Ask a question about the indexed documents..."
+            ></textarea>
+            <div class="composer-footer">
+              <div class="composer-meta" id="chatMeta">Ready to send</div>
+              <button class="primary-btn" id="sendBtn" type="submit">
+                <span class="btn-text">Send message</span>
+                <span class="spinner" id="chatSpinner" hidden></span>
+              </button>
+            </div>
+          </form>
+        </article>
+      </section>
+    </main>
+
+    <template id="messageTemplate">
+      <div class="message">
+        <div class="message-bubble">
+          <div class="message-role"></div>
+          <div class="message-content"></div>
+        </div>
+      </div>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
