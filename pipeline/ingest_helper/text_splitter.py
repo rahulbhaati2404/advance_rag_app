@@ -1,4 +1,6 @@
-from typing import List
+from typing import List, Dict, Any
+
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 class Chunk:
     def __init__(self, content: str, metadata: dict = None):
@@ -6,30 +8,38 @@ class Chunk:
         self.metadata = metadata or {}
 
 class TextSplitter:
-    def __init__(self):
-        pass
+    def __init__(self, chunk_size: int = 1200, overlap: int = 300):
+        self.chunk_size = chunk_size
+        self.overlap = overlap
+        self.splitter = RecursiveCharacterTextSplitter(
+            chunk_size=chunk_size,
+            chunk_overlap=overlap,
+            separators=["\n\n", "\n", " ", ""],
+        )
 
-    def split(self, text: str, chunk_size: int = 500, overlap: int = 50) -> List[Chunk]:
-        """Splits a single string into overlapping text blocks."""
-        if not text or chunk_size <= 0:
+    def split(
+        self,
+        text: str,
+        chunk_size: int = None,
+        overlap: int = None,
+        metadata: Dict[str, Any] = None,
+    ) -> List[Chunk]:
+        """Splits a string into semantically safer chunks."""
+        if not text:
             return []
-            
-        chunks = []
-        start = 0
-        text_len = len(text)
-        
-        while start < text_len:
-            end = start + chunk_size
-            chunk_text = text[start:end]
-            
-            # Pack text into our standardized Chunk object
-            chunks.append(Chunk(content=chunk_text))
-            
-            # Step forward by chunk size minus the overlap
-            start += (chunk_size - overlap)
-            
-            # Safety break to avoid infinite loops if parameters are bad
-            if chunk_size <= overlap:
-                break
-                
-        return chunks
+
+        if chunk_size is not None or overlap is not None:
+            self.splitter = RecursiveCharacterTextSplitter(
+                chunk_size=chunk_size or self.chunk_size,
+                chunk_overlap=overlap if overlap is not None else self.overlap,
+                separators=["\n\n", "\n", " ", ""],
+            )
+
+        chunks = self.splitter.split_text(text)
+        return [
+            Chunk(
+                content=chunk_text,
+                metadata={**(metadata or {}), "chunk_index": idx},
+            )
+            for idx, chunk_text in enumerate(chunks)
+        ]

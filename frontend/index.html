@@ -18,30 +18,14 @@
     <main class="shell">
       <section class="hero">
         <div class="hero-copy">
-          <span class="eyebrow">Advance RAG App</span>
-          <h1>Ingest documents, then chat with streamed answers.</h1>
+          <h1>Retrieval-Augmented Generation</h1>
+          <h2>
+            ✅ Hybrid Search ✅ BM25 indexing ✅ Vector Search ✅ HyDE ✅ Context Engineering ✅ Caching ✅ Reciprocal Rank Fusion ✅ Reranking ✅ Streaming Responses  ✅ MultiQuery Support  ✅ Decomposing querys
+          </h2>
           <p>
-            Upload files one at a time, keep the ingestion flow locked while
-            processing runs, and use the chat panel for real-time token
-            streaming with a clean, professional interface.
+            Upload files for Ingestion, then ask questions in the chat panel. The app will stream responses as they arrive, showing progress and status for each step. Built with a FastAPI backend and
           </p>
-        </div>
-
-        <div class="hero-stats">
-          <div class="stat-card">
-            <span class="stat-label">Ingest</span>
-            <strong id="ingestState">Idle</strong>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Chat</span>
-            <strong id="chatState">Ready</strong>
-          </div>
-          <div class="stat-card stat-card-wide">
-            <span class="stat-label">API Base</span>
-            <label class="field-inline">
-              <input id="apiBaseUrl" type="text" value="http://127.0.0.1:8000/api/v1" />
-            </label>
-          </div>
+          
         </div>
       </section>
 
@@ -49,10 +33,10 @@
         <article class="panel ingest-panel">
           <div class="panel-header">
             <div>
-              <span class="panel-kicker">Step 1</span>
+              
               <h2>Document ingestion</h2>
             </div>
-            <span class="panel-chip" id="ingestChip">Waiting</span>
+            
           </div>
 
           <div class="dropzone" id="dropzone">
@@ -97,10 +81,9 @@
         <article class="panel chat-panel">
           <div class="panel-header">
             <div>
-              <span class="panel-kicker">Step 2</span>
+              
               <h2>Streamed chat</h2>
             </div>
-            <span class="panel-chip panel-chip-alt" id="chatChip">Idle</span>
           </div>
 
           <div class="chat-window" id="chatWindow" aria-live="polite" aria-label="Chat conversation"></div>
@@ -112,7 +95,7 @@
               placeholder="Ask a question about the indexed documents..."
             ></textarea>
             <div class="composer-footer">
-              <div class="composer-meta" id="chatMeta">Ready to send</div>
+              
               <button class="primary-btn" id="sendBtn" type="submit">
                 <span class="btn-text">Send message</span>
                 <span class="spinner" id="chatSpinner" hidden></span>

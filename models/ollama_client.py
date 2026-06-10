@@ -11,10 +11,7 @@ async_ollama = ollama.AsyncClient()
 class OllamaClient:
     def __init__(self):
         self.host = settings.OLLAMA_BASE_URL
-
-        self.client = ollama.Client(
-            host=self.host
-        )
+        self.client = ollama.Client(host=self.host)
         model_registry.register("ollama_client", self)
 
     @retry(
@@ -46,7 +43,6 @@ class OllamaClient:
                 "temperature": temperature
             }
         )
-
         return response["message"]["content"]
 
     def health_check(self):
@@ -54,10 +50,8 @@ class OllamaClient:
             self.client.list()
 
             return True
-
         except Exception as e:
             logger.error(f"Ollama health check failed: {e}")
-
             return False
         
     async def agenerate(
@@ -69,16 +63,11 @@ class OllamaClient:
         logger.info(
             f"Async generation using {model}"
         )
-
         response = await asyncio.to_thread(
-
             ollama.generate,
-
             model=model,
-
             prompt=prompt
         )
-
         return response["response"]    
     
 
@@ -91,7 +80,6 @@ class OllamaClient:
         logger.info(
             f"Streaming generation using {model}"
         )
-
         stream = await async_ollama.generate(
             model=model,
             prompt=prompt,
@@ -100,20 +88,15 @@ class OllamaClient:
         logger.info(
             f"Streaming ......"
         )
-
         async for chunk in stream:
             if hasattr(chunk, 'response'):
-                yield chunk.response
-            
+                yield chunk.response   
             elif isinstance(chunk, dict):
                 yield chunk.get("response", "")
-
             elif isinstance(chunk, str):
-                yield chunk
-            
+                yield chunk            
             else:
                 logger.info(f"Unknown chunk type: {type(chunk)} - Value: {chunk}")
                 yield str(chunk)
-
 
 ollama_client = OllamaClient()

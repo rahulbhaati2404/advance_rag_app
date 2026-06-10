@@ -1,7 +1,5 @@
 from typing import Dict, Any
-
 from core.logger import logger
-
 
 class ModelRegistry:
     def __init__(self):

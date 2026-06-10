@@ -17,14 +17,12 @@ class ChunkAggregator:
 
         for item in fused_results:
             chunk = item["chunk"]
-            # Normalize or strip text slightly to ensure strict text equality matching
             identifier = chunk.content.strip()
 
             if identifier not in seen_contents:
                 seen_contents.add(identifier)
                 deduplicated_chunks.append(chunk)
             
-            # Optimization: Stop early if we hit our target slice limit
             if len(deduplicated_chunks) >= self.top_n:
                 break
 

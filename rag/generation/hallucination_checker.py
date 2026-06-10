@@ -1,16 +1,15 @@
-# File: rag/generation/hallucination_checker.py
-
 import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from core.logger import logger
+from core.config import settings
 
 class HallucinationChecker:
     def __init__(self, threshold: float = 0.65):
         """
-        Lightweight Hugging Face NLI model for faithful checking.
+        Lightweight Hugging Face model for faithful checking.
         Threshold: Below this confidence score, a response is classified as a hallucination.
         """
-        self.model_name = "cross-encoder/nli-deberta-v3-base"
+        self.model_name = settings.HALLUCINATION_MODEL
         self.threshold = threshold
         
         logger.info(f"Initializing Hallucination Checker using {self.model_name}...")
@@ -43,11 +42,11 @@ class HallucinationChecker:
             logits = outputs.logits
 
         probabilities = torch.softmax(logits, dim=1).cpu().numpy()[0]
-        entailment_score = float(probabilities[2])
-        contradiction_score = float(probabilities[0])
+        entailment_score = float(probabilities[0])
+        contradiction_score = float(probabilities[2])
 
         logger.info(
-            "NLI Evaluation -> Entailment: {entailment:.4f}, Contradiction: {contradiction:.4f}",
+            "Evaluation -> Entailment: {entailment:.4f}, Contradiction: {contradiction:.4f}",
             entailment=entailment_score,
             contradiction=contradiction_score,
         )

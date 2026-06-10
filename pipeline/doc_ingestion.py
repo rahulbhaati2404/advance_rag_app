@@ -21,13 +21,11 @@ class IndexingPipeline:
         """End-to-end document indexing"""
 
         logger.info("Starting document Saving")
-
         directory_path = "data/raw"
-
         save_path = f"data/raw/{file.filename}"
         Path("data/raw").mkdir(parents=True, exist_ok=True)
-
         logger.info(f"Saving file to: {save_path}")
+
         async with anyio.wrap_file(open(save_path, "wb")) as f:
             chunk_size = 1024 * 1024  # 1MB Chunks
             while chunk := await file.read(chunk_size):
@@ -44,8 +42,9 @@ class IndexingPipeline:
         for doc in documents:
             doc_chunks = self.splitter.split(
                 doc.content,
-                chunk_size=500,
-                overlap=50
+                chunk_size=1200,
+                overlap=300,
+                metadata=doc.metadata,
             )
             chunks.extend(doc_chunks)
         

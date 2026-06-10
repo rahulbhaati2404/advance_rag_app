@@ -5,6 +5,7 @@ from core.config import settings
 from core.logger import logger
 from api.ingest_api import router as ingest_router
 from api.query_api import router as query_router
+import uvicorn
 
 import os
 import sys
@@ -14,6 +15,8 @@ import os
 
 load_dotenv() 
 token = os.getenv("HF_TOKEN")
+os.environ["PYSPARK_PYTHON"] = sys.executable
+os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -27,9 +30,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-os.environ["PYSPARK_PYTHON"] = sys.executable
-os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
 app.include_router(ingest_router, prefix=settings.API_V1_STR, tags=["Ingestion"])
 app.include_router(query_router, prefix=settings.API_V1_STR, tags=["Query"])
@@ -50,5 +50,4 @@ async def shutdown_event() -> None:
 
 
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("main:app", host="127.0.0.1", port=9001, reload=True)

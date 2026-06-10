@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     # Embeddings
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
     EMBEDDING_DIM: int = 384
+    CROSS_ENCODER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    CLASSIFIER_MODEL: str = "cross-encoder/nli-MiniLM2-L6-H768"
+    HALLUCINATION_MODEL: str = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
     
     # Retrieval
     TOP_K_RETRIEVAL: int = 30
@@ -103,5 +106,7 @@ class Settings(BaseSettings):
     LANGCHAIN_PROJECT: str = "smart-rag-platform"
 
     STOCK_FILE_PATH: str = "./data/stocks/EQUITY_L.csv"
+
+    RERANK_THRESHOLD: float = 0.7
 
 settings = Settings()

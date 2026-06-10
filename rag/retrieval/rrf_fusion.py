@@ -18,14 +18,12 @@ class RRFFusion:
         rrf_scores: Dict[str, Dict[str, Any]] = {}
 
         for rank, chunk in enumerate(bm25_results, start=1):
-            # Using content as a unique identifier for mapping
             chunk_id = chunk.content 
             if chunk_id not in rrf_scores:
                 rrf_scores[chunk_id] = {"chunk": chunk, "score": 0.0}
             
             rrf_scores[chunk_id]["score"] += 1.0 / (self.k + rank)
 
-        # 2. Score items from the Vector list
         for rank, chunk in enumerate(vector_results, start=1):
             chunk_id = chunk.content
             if chunk_id not in rrf_scores:
@@ -33,7 +31,6 @@ class RRFFusion:
             
             rrf_scores[chunk_id]["score"] += 1.0 / (self.k + rank)
 
-        # 3. Sort the combined items by their calculated RRF score in descending order
         sorted_results = sorted(
             rrf_scores.values(), 
             key=lambda x: x["score"], 

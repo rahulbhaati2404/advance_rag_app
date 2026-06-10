@@ -23,7 +23,8 @@ class LLMResponseGenerator:
         self, 
         query: str, 
         ori_query : str,
-        reranked_docs: List[Dict[str, Any]]
+        reranked_docs: List[Dict[str, Any]],
+        allow_general_knowledge: bool = False
     ) -> AsyncGenerator[Dict[str, Any], None]:
         """
         Streams response token-by-token. Implements a self-correction retry loop 
@@ -37,11 +38,19 @@ class LLMResponseGenerator:
             chunk_content = chunk.content if hasattr(chunk, 'content') else chunk.get('content', '')
             context_str += f"\n[Document {idx}]:\n{chunk_content}\n"
 
-        system_instruction = (
-            "You are an expert, professional enterprise assistant. "
-            "Answer the user's question accurately using ONLY the provided text context. "
-            "If the context doesn't contain the answer, truthfully say you do not know."
-        )
+        if allow_general_knowledge and not context_str.strip():
+            system_instruction = (
+                "You are an expert, professional enterprise assistant. "
+                "Answer the user's question directly using your own knowledge. "
+                "Be concise and do not fabricate specifics. "
+                "If you are uncertain, say so briefly."
+            )
+        else:
+            system_instruction = (
+                "You are an expert, professional enterprise assistant. "
+                "Answer the user's question accurately using ONLY the provided text context. "
+                "If the context doesn't contain the answer, truthfully say you do not know."
+            )
         
         user_prompt = f"""Context:
         {context_str}
@@ -92,22 +101,28 @@ class LLMResponseGenerator:
                         output_tokens += chunk.get("eval_count", 0)
 
             
-            logger.info(f"Validating generation consistency for attempt {attempt}...")
-            is_hallucinating, confidence_score = self.checker.is_hallucinating(context_str, final_collected_answer)
-            
-            if not is_hallucinating:
-                logger.info(f"Pass! Generation verified faithful (Score: {confidence_score:.4f}).")
+            if allow_general_knowledge and not context_str.strip():
                 passed_verification = True
+                logger.info("General-knowledge fallback used; skipping context-faithfulness verification.")
             else:
-                logger.warning(f" Hallucination detected! Score {confidence_score:.4f} is below threshold.")
-                if attempt < self.max_attempts:
-                    yield {"type": "token", "content": "\n\n*[System detected a potential hallucination. Retrying generation...]*\n\n"}
-                    formatted_prompt += " (Ensure structural phrasing shifts completely from previous outputs)"
+                logger.info(f"Validating generation consistency for attempt {attempt}...")
+                is_hallucinating, confidence_score = self.checker.is_hallucinating(context_str, final_collected_answer)
+                
+                if not is_hallucinating:
+                    logger.info(f"Pass! Generation verified faithful (Score: {confidence_score:.4f}).")
+                    passed_verification = True
+                else:
+                    logger.warning(f" Hallucination detected! Score {confidence_score:.4f} is below threshold.")
+                    if attempt < self.max_attempts:
+                        yield {"type": "token", "content": "\n\n*[System detected a potential hallucination. Retrying generation...]*\n\n"}
+                        formatted_prompt += " (Ensure structural phrasing shifts completely from previous outputs)"
 
        
-        if passed_verification:
+        if passed_verification and not (allow_general_knowledge and not context_str.strip()):
             logger.info("Updating semantic cache with verified clean answer string...")
             await semantic_cache.update_cache(query_text=ori_query, response_text=final_collected_answer)
+        elif passed_verification:
+            logger.info("Skipping semantic cache update for general-knowledge fallback response.")
         else:
             logger.error(f" Failed to generate a reliable answer after {self.max_attempts} iterations.")
             yield {"type": "token", "content": "\n\n[Notice: The system could not verify the accuracy of the generated details within safety parameters.]"}

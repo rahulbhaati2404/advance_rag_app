@@ -22,12 +22,33 @@ const chatState = document.getElementById("chatState");
 const messageTemplate = document.getElementById("messageTemplate");
 const dropzone = document.getElementById("dropzone");
 
+const appConfig = window.__APP_CONFIG__ || {};
+const defaultApiBaseUrl =
+  appConfig.apiBaseUrl ||
+  (apiBaseInput && apiBaseInput.value && apiBaseInput.value !== "__API_BASE_URL__"
+    ? apiBaseInput.value
+    : "") ||
+  "http://127.0.0.1:9001/api/v1";
+
+if (apiBaseInput) {
+  apiBaseInput.value = defaultApiBaseUrl;
+}
+
 let selectedFile = null;
 let ingesting = false;
 let streaming = false;
 
 function getApiBase() {
-  return apiBaseInput.value.replace(/\/$/, "");
+  if (apiBaseInput) {
+    return apiBaseInput.value.replace(/\/$/, "");
+  }
+  return defaultApiBaseUrl.replace(/\/$/, "");
+}
+
+function setText(node, value) {
+  if (node) {
+    node.textContent = value;
+  }
 }
 
 function setIngestLocked(locked) {
@@ -36,8 +57,8 @@ function setIngestLocked(locked) {
   uploadBtn.disabled = locked || !selectedFile;
   clearFileBtn.disabled = locked;
   ingestSpinner.hidden = !locked;
-  ingestChip.textContent = locked ? "Processing" : "Waiting";
-  ingestState.textContent = locked ? "Uploading" : "Idle";
+  setText(ingestChip, locked ? "Processing" : "Waiting");
+  setText(ingestState, locked ? "Uploading" : "Idle");
 }
 
 function setStreamLocked(locked) {
@@ -45,9 +66,9 @@ function setStreamLocked(locked) {
   chatInput.disabled = locked;
   sendBtn.disabled = locked || !chatInput.value.trim();
   chatSpinner.hidden = !locked;
-  chatChip.textContent = locked ? "Streaming" : "Idle";
-  chatState.textContent = locked ? "Thinking" : "Ready";
-  chatMeta.textContent = locked ? "Waiting for streamed response..." : "Ready to send";
+  setText(chatChip, locked ? "Streaming" : "Idle");
+  setText(chatState, locked ? "Thinking" : "Ready");
+  setText(chatMeta, locked ? "Waiting for streamed response..." : "Ready to send");
 }
 
 function setProgress(percent, hint) {
@@ -256,9 +277,26 @@ chatInput.addEventListener("input", () => {
   sendBtn.disabled = streaming || !chatInput.value.trim();
 });
 
-apiBaseInput.addEventListener("change", () => {
-  chatMeta.textContent = `API base set to ${getApiBase()}`;
+chatInput.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.shiftKey) {
+    return;
+  }
+
+  event.preventDefault();
+  if (!streaming && chatInput.value.trim()) {
+    if (typeof chatForm.requestSubmit === "function") {
+      chatForm.requestSubmit();
+    } else {
+      chatForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    }
+  }
 });
+
+if (apiBaseInput) {
+  apiBaseInput.addEventListener("change", () => {
+    setText(chatMeta, `API base set to ${getApiBase()}`);
+  });
+}
 
 dropzone.addEventListener("dragover", (event) => {
   event.preventDefault();
@@ -293,4 +331,4 @@ dropzone.addEventListener("drop", (event) => {
 setIngestLocked(false);
 setStreamLocked(false);
 resetIngest();
-addMessage("assistant", "Upload a document first, then ask a question here. I will stream the answer token by token.", false);
+addMessage("assistant", "How can I help you?", false);

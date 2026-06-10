@@ -6,13 +6,12 @@ from core.logger import logger
 class SemanticCache:
     def __init__(self, distance_threshold: float = 0.95):
         """
-        Pure Python In-Memory Semantic Cache.
+        Python In-Memory Semantic Cache.
         distance_threshold: 0.95 means queries must be >95% similar to hit the cache.
         """
         self.threshold = distance_threshold
         self.embedder = Embedder()
         
-        # In-memory storage structures mapping to RAM
         self.cached_queries: list[str] = []
         self.cached_responses: list[str] = []
         self.cached_vectors: list[np.ndarray] = []
@@ -32,7 +31,6 @@ class SemanticCache:
         highest_similarity = -1.0
         best_match_idx = -1
 
-        # 2. Math comparison calculation loops through memory array cache
         for idx, v in enumerate(self.cached_vectors):
             denominator = (np.linalg.norm(q_v) * np.linalg.norm(v))
             similarity = np.dot(q_v, v) / denominator if denominator != 0 else 0.0
@@ -43,7 +41,7 @@ class SemanticCache:
 
         logger.info(f"Highest similarity score: {highest_similarity:.4f} for cache index {best_match_idx}")
         if highest_similarity >= self.threshold and best_match_idx != -1:
-            logger.info(f"🎯 Cache Hit! (Similarity Score: {highest_similarity:.4f})")
+            logger.info(f"Cache Hit! (Similarity Score: {highest_similarity:.4f})")
             return self.cached_responses[best_match_idx]
 
         logger.info("Cache miss for query.")
@@ -51,6 +49,7 @@ class SemanticCache:
 
     async def update_cache(self, query_text: str, response_text: str):
         """Saves target records directly into local execution process RAM."""
+        
         query_embeddings = await self.embedder.embed_batch([query_text])
         q_v = np.array(query_embeddings[0], dtype=np.float32)
         

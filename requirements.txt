@@ -53,8 +53,10 @@ pytest
 #http://127.0.0.1:8000/  backend
 
 #stant backend-> python -m main
-#start frontend-> cd frontend && python -m http.server 5173
-#check http://127.0.0.1:5173  && http://127.0.0.1:8000
+#start frontend-> cd frontend && python -m http.server 5174
+#check http://127.0.0.1:5174  && http://127.0.0.1:9001
+#http://127.0.0.1:5174/   cd frontend ; node server.js
+#http://127.0.0.1:9001/  python -m main
 
 
 #eg pr . https://github.com/python/peps/pull/3597

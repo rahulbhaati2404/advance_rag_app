@@ -1,6 +1,5 @@
 import asyncio
 from typing import List
-
 from pipeline.ingest_helper.document_loader import DocumentLoader
 from pipeline.ingest_helper.text_splitter import TextSplitter
 from pipeline.ingest_helper.embedder import Embedder
@@ -19,7 +18,6 @@ class HybridSearchEngine:
         self.fusion_engine = rrf_fusion
         self.aggregator = aggregator
         
-        # Load indices into memory
         self._load_indices()
 
     def _load_indices(self):

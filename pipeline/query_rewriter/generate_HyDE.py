@@ -10,8 +10,10 @@ from core.logger import logger
 async def _generate_hyde(self, query: str) -> List[str]:
     """Generates a hypothetical answer paragraph to match against documents."""
     logger.info(f"Generating HyDE variation for: {query}")
-    prompt = f"""You are a technical document writer. Write a short, single-paragraph explanation or error resolution that directly answers or completes this topic. 
-            Do not write any introductory filler words like "Sure, here is...". Go straight to the answer data.
+    prompt = f"""You are rewriting a search query for document retrieval.
+            Write one short, factual paragraph using keywords and phrases that are likely to appear in source documents.
+            Do not answer in a polished conversational style. Do not add filler words.
+            Keep the wording close to the topic and searchable.
 
             Topic: {query}"""
 
